@@ -7,7 +7,7 @@ export const Route = createFileRoute("/privacidad")({
       {
         name: "description",
         content:
-          "Cómo cuidamos tus datos personales en la tarjeta de fidelidad de Dulces del Rey Pirata.",
+          "Cómo cuidamos tus datos personales en Tokens del Pirata, la tarjeta de puntos de Dulces del Rey Pirata.",
       },
     ],
   }),

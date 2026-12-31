@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Panel de administración de la tarjeta de fidelidad de Dulces del Rey Pirata: registra clientes y suma puntos.",
+          "Panel de administración de Tokens del Pirata, la tarjeta de puntos de Dulces del Rey Pirata: registra clientes y suma puntos.",
       },
       { property: "og:title", content: "Panel Pirata | Dulces del Rey Pirata" },
       {

@@ -9,12 +9,12 @@ export const Route = createFileRoute("/mi-tarjeta")({
       {
         name: "description",
         content:
-          "Recupera tu tarjeta de fidelidad pirata con tu correo o tu usuario de Instagram y revisa tus puntos.",
+          "Recupera tu tarjeta Tokens del Pirata con tu correo o tu usuario de Instagram y revisa tus puntos.",
       },
       { property: "og:title", content: "Ver mi tarjeta | Dulces del Rey Pirata" },
       {
         property: "og:description",
-        content: "Recupera tu tarjeta de fidelidad y revisa cuántos puntos llevas.",
+        content: "Recupera tu tarjeta Tokens del Pirata y revisa cuántos puntos llevas.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

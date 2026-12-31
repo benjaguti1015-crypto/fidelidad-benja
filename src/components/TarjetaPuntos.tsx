@@ -1,6 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CodigoQR, codigoQrDeInstagram } from "@/components/CodigoQR";
-import { MARCA, conMiles, premiosDisponibles, proximoPremio, type Premio } from "@/lib/marca";
+import {
+  MARCA,
+  PROGRAMA_PUNTOS,
+  conMiles,
+  premiosDisponibles,
+  proximoPremio,
+  type Premio,
+} from "@/lib/marca";
 
 function Cara({
   visible,
@@ -69,7 +76,10 @@ export function TarjetaPuntos({
               alt={`Logo ${MARCA}`}
               className="h-12 w-12 rounded-full border border-primary/20 bg-cream object-contain p-0.5"
             />
-            <h1 className="text-lg font-bold leading-tight text-primary">{MARCA}</h1>
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold leading-tight text-primary">{MARCA}</h1>
+              <p className="mt-0.5 text-sm font-semibold text-caramel">{PROGRAMA_PUNTOS}</p>
+            </div>
           </header>
 
           <p className="mt-6 text-center">

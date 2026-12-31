@@ -1,6 +1,6 @@
 import { createSign } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { MARCA, PREFIJO_QR, conMiles, programaDe, type Premio } from "./marca";
+import { MARCA, PREFIJO_QR, PROGRAMA_PUNTOS, conMiles, programaDe, type Premio } from "./marca";
 
 const API = "https://walletobjects.googleapis.com/walletobjects/v1";
 const CLASE = "pirata_fidelidad";
@@ -102,7 +102,7 @@ async function asegurarClase(cfg: Config, token: string, origen: string) {
     body: JSON.stringify({
       id: `${cfg.issuer}.${CLASE}`,
       issuerName: MARCA,
-      programName: "Tarjeta de fidelidad",
+      programName: PROGRAMA_PUNTOS,
       programLogo: {
         sourceUri: { uri: `${origen}/icon-512.png` },
         contentDescription: { defaultValue: { language: "es", value: MARCA } },
@@ -111,7 +111,17 @@ async function asegurarClase(cfg: Config, token: string, origen: string) {
       reviewStatus: "UNDER_REVIEW",
     }),
   });
-  if (!resp.ok && resp.status !== 409) throw new Error(`Clase de Wallet: ${resp.status}`);
+  if (resp.status === 409) {
+    // Ya existe: se actualiza el nombre. Si falla, el pase se guarda igual con el nombre anterior.
+    const cambio = await fetch(`${API}/loyaltyClass/${cfg.issuer}.${CLASE}`, {
+      method: "PATCH",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ programName: PROGRAMA_PUNTOS, reviewStatus: "UNDER_REVIEW" }),
+    }).catch(() => null);
+    if (!cambio?.ok) console.error(`Nombre de la clase de Wallet: ${cambio?.status}`);
+    return;
+  }
+  if (!resp.ok) throw new Error(`Clase de Wallet: ${resp.status}`);
 }
 
 export async function urlGuardarEnWallet(
