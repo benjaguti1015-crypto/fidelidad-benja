@@ -1,6 +1,6 @@
 import { createSign } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { MARCA, PREFIJO_QR, PROGRAMAS, programaDe } from "./marca";
+import { MARCA, PREFIJO_QR, conMiles, programaDe, type Premio } from "./marca";
 
 const API = "https://walletobjects.googleapis.com/walletobjects/v1";
 const CLASE = "pirata_fidelidad";
@@ -8,8 +8,9 @@ const CLASE = "pirata_fidelidad";
 export type TarjetaWallet = {
   programa: string;
   nombre_completo: string;
-  sellos_actuales: number;
+  puntos: number;
   instagram: string | null;
+  premios: Premio[];
 };
 
 export function configWallet() {
@@ -55,9 +56,17 @@ export async function tokenApi(cfg: Config) {
 const datosPase = (t: TarjetaWallet) => ({
   accountName: t.nombre_completo,
   loyaltyPoints: {
-    label: "Sellos",
-    balance: { string: `${t.sellos_actuales} de ${PROGRAMAS[programaDe(t.programa)].meta}` },
+    label: "Puntos",
+    balance: { string: conMiles(t.puntos) },
   },
+  // Va aquí (y no solo al crear el pase) para que los pases ya guardados reciban los premios nuevos.
+  textModulesData: [
+    {
+      id: "premios",
+      header: "Premios",
+      body: t.premios.map((p) => `${conMiles(p.puntos)} puntos: ${p.nombre}.`).join(" "),
+    },
+  ],
 });
 
 // Universidad: QR con el Instagram (como siempre). Concepción: QR con el código de la tarjeta.
@@ -79,15 +88,6 @@ function objetoPase(cfg: Config, enlace: string, t: TarjetaWallet, origen: strin
     state: "ACTIVE",
     ...datosPase(t),
     ...(barcode && { barcode }),
-    textModulesData: [
-      {
-        id: "premios",
-        header: "Premios",
-        body: Object.entries(PROGRAMAS[programaDe(t.programa)].premios)
-          .map(([sello, premio]) => `Sello ${sello}: ${premio}.`)
-          .join(" "),
-      },
-    ],
     linksModuleData: {
       uris: [{ id: "tarjeta", description: "Ver mi tarjeta", uri: `${origen}/t/${enlace}` }],
     },
@@ -155,11 +155,15 @@ export async function leerTarjeta(enlace: string): Promise<TarjetaWallet | null>
   const clave =
     process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !clave) throw new Error("Faltan variables de Supabase.");
-  const { data } = await createClient(url, clave, { auth: { persistSession: false } }).rpc(
-    "tarjeta_detalle",
-    { p_enlace: enlace },
-  );
-  return ((data as TarjetaWallet[] | null) ?? [])[0] ?? null;
+  const base = createClient(url, clave, { auth: { persistSession: false } });
+  const [tarjeta, premios] = await Promise.all([
+    base.rpc("tarjeta_puntos", { p_enlace: enlace }),
+    base.from("premios").select("id, nombre, puntos").order("puntos"),
+  ]);
+  if (tarjeta.error) throw tarjeta.error;
+  if (premios.error) throw premios.error;
+  const fila = (tarjeta.data as Omit<TarjetaWallet, "premios">[])[0];
+  return fila ? { ...fila, premios: premios.data as Premio[] } : null;
 }
 
 // Mensaje dentro del pase (Google puede mostrarlo como notificación). 404 = nunca guardó el pase.

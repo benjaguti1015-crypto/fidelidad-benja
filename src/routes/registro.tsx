@@ -4,9 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Terminos } from "@/components/Terminos";
 import { CampoCumpleanos, type EstadoCumple } from "@/components/CampoCumpleanos";
 import { guardarSuscripcion, pedirSuscripcion } from "@/lib/avisos";
-import { MARCA, PROGRAMAS, SELLOS_BIENVENIDA } from "@/lib/marca";
-
-const META_C = PROGRAMAS.concepcion.meta;
+import { MARCA } from "@/lib/marca";
 
 export const Route = createFileRoute("/registro")({
   head: () => ({
@@ -15,12 +13,12 @@ export const Route = createFileRoute("/registro")({
       {
         name: "description",
         content:
-          "Regístrate con tu nombre y tu correo y recibe tu tarjeta de fidelidad de 12 sellos: los 2 primeros van de regalo.",
+          "Regístrate con tu nombre y tu correo y recibe tu tarjeta de puntos: cada compra suma para canjear galletas y cookie tarts.",
       },
       { property: "og:title", content: "Únete a la tripulación | Dulces del Rey Pirata" },
       {
         property: "og:description",
-        content: "Crea tu tarjeta de fidelidad en segundos. Los 2 primeros sellos van de regalo.",
+        content: "Crea tu tarjeta de puntos en segundos y canjea galletas y cookie tarts.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -136,7 +134,7 @@ function Registro() {
           Únete a la tripulación
         </h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">
-          Tu tarjeta de {META_C} sellos. ¡Los {SELLOS_BIENVENIDA} primeros van de regalo!
+          Cada $1 de compra es 1 punto. Júntalos y canjéalos por galletas y cookie tarts.
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3">

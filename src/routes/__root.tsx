@@ -81,12 +81,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Tarjeta de fidelidad digital de Dulces del Rey Pirata, galletas en Concepción: junta sellos y reclama tu tesoro dulce.",
+          "Tarjeta de fidelidad digital de Dulces del Rey Pirata, galletas en Concepción: junta puntos y reclama tu tesoro dulce.",
       },
       { property: "og:title", content: "Dulces del Rey Pirata | Tarjeta de Fidelidad" },
       {
         property: "og:description",
-        content: "Junta sellos y reclama tu tesoro dulce.",
+        content: "Junta puntos y reclama tu tesoro dulce.",
       },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "es_CL" },

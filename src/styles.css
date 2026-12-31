@@ -117,7 +117,6 @@
   --font-body: var(--font-body);
 }
 
-
 .dark {
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
@@ -173,5 +172,29 @@
   h2 {
     font-family: var(--font-rustic);
     letter-spacing: 0.02em;
+  }
+}
+
+/* Tarjeta de puntos: giro 3D como moneda (src/components/TarjetaPuntos.tsx). */
+.escena-tarjeta {
+  perspective: 1200px;
+}
+.giro-tarjeta {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 800ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.cara-tarjeta {
+  grid-area: 1 / 1;
+  min-width: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.cara-reverso {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .giro-tarjeta {
+    transition: none;
   }
 }

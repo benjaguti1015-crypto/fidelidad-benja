@@ -7,7 +7,7 @@ const json = (cuerpo: unknown, status = 200) =>
     headers: { "content-type": "application/json" },
   });
 
-// El admin la llama tras sumar/quitar un sello para que el pase de Wallet se actualice.
+// El admin la llama tras una compra o un canje para que el pase de Wallet se actualice.
 export const Route = createFileRoute("/api/wallet-sync")({
   server: {
     handlers: {
@@ -26,13 +26,13 @@ export const Route = createFileRoute("/api/wallet-sync")({
 
         const { configWallet, leerTarjeta, actualizarPase, enviarMensajePase, tokenApi } =
           await import("@/lib/wallet.server");
-        const { PROGRAMAS, programaDe } = await import("@/lib/marca");
+        const { conMiles } = await import("@/lib/marca");
         const cfg = configWallet();
         if (!cfg) return json({ actualizado: false });
 
         const cuerpo = (await request.json().catch(() => null)) as {
           enlace?: unknown;
-          sumado?: unknown;
+          puntosAntes?: unknown;
         } | null;
         const enlace = typeof cuerpo?.enlace === "string" ? cuerpo.enlace : "";
         if (!/^[\w-]{1,64}$/.test(enlace)) return json({ error: "Enlace no válido." }, 400);
@@ -41,24 +41,23 @@ export const Route = createFileRoute("/api/wallet-sync")({
           const tarjeta = await leerTarjeta(enlace);
           if (!tarjeta) return json({ actualizado: false });
           const actualizado = await actualizarPase(cfg, enlace, tarjeta);
-          // Concepción: al llegar a un premio se avisa en el pase (aviso de su tarjeta, no promo).
-          const premio = PROGRAMAS.concepcion.premios[tarjeta.sellos_actuales];
-          if (
-            actualizado &&
-            cuerpo?.sumado === true &&
-            programaDe(tarjeta.programa) === "concepcion" &&
-            premio
-          ) {
+          // Si la compra alcanzó un premio nuevo, se avisa en el pase (aviso de su tarjeta, no promo).
+          const antes = cuerpo?.puntosAntes;
+          const premio =
+            typeof antes === "number"
+              ? tarjeta.premios.filter((p) => p.puntos > antes && p.puntos <= tarjeta.puntos).pop()
+              : undefined;
+          if (actualizado && premio) {
             await enviarMensajePase(
               cfg,
               await tokenApi(cfg),
               enlace,
-              "¡Ganaste un premio! 🍪",
-              `Llegaste al sello ${tarjeta.sellos_actuales}: ${premio}. Pídelo en tu próxima compra.`,
+              "¡Ya te alcanza un premio! 🍪",
+              `Tienes ${conMiles(tarjeta.puntos)} puntos: puedes canjear ${premio.nombre} en tu próxima compra.`,
             );
           }
-          console.log(`wallet-sync: ${tarjeta.sellos_actuales} sellos, actualizado=${actualizado}`);
-          return json({ actualizado, sellos: tarjeta.sellos_actuales });
+          console.log(`wallet-sync: ${tarjeta.puntos} puntos, actualizado=${actualizado}`);
+          return json({ actualizado, puntos: tarjeta.puntos });
         } catch (e) {
           console.error(e);
           return json({ error: "No se pudo actualizar el pase." }, 500);

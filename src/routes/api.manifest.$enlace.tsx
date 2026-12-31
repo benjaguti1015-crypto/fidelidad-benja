@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/manifest/$enlace")({
         const manifest = {
           name: MARCA,
           short_name: "Rey Pirata",
-          description: "Tu tarjeta de fidelidad: junta sellos y reclama tu tesoro.",
+          description: "Tu tarjeta de fidelidad: junta puntos y reclama tu tesoro.",
           lang: "es",
           id: `/t/${params.enlace}`,
           start_url: `/t/${params.enlace}`,

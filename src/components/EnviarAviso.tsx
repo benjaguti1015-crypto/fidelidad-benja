@@ -2,7 +2,14 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { esHoyCumpleanos } from "@/lib/fecha";
-import { AVISO_LLEGADA, PROGRAMAS, type Programa } from "@/lib/marca";
+import {
+  AVISO_LLEGADA,
+  PRECIO_PACK,
+  premiosDisponibles,
+  proximoPremio,
+  type Premio,
+  type Programa,
+} from "@/lib/marca";
 
 const campo =
   "w-full rounded-xl border border-primary/30 bg-cream px-3 py-2.5 text-base text-primary outline-none focus:border-primary";
@@ -12,7 +19,7 @@ export type ClienteAviso = {
   nombre_completo: string;
   instagram: string | null;
   cumpleanos: string | null;
-  sellos: number;
+  puntos: number;
   programa: Programa;
   acepta_avisos: boolean;
 };
@@ -29,21 +36,29 @@ type Canal = keyof typeof CANALES;
 const GRUPOS = {
   todos: "Todos",
   cumple: "🎂 Cumpleaños hoy",
-  premio: "⭐ A 1 sello de un premio",
-  completa: "🏆 Tarjeta completa",
+  cerca: "⭐ A 1 pack de un premio",
+  canjeable: "🎁 Con premio disponible",
   elegir: "👆 Elegir clientes",
 } as const;
 type Grupo = keyof typeof GRUPOS;
 
-function enGrupo(grupo: Grupo, c: ClienteAviso) {
+function enGrupo(grupo: Grupo, c: ClienteAviso, premios: Premio[]) {
   if (grupo === "cumple") return esHoyCumpleanos(c.cumpleanos);
-  const { meta, premios } = PROGRAMAS[c.programa];
-  if (grupo === "premio") return Boolean(premios[c.sellos + 1]);
-  if (grupo === "completa") return c.sellos === meta;
+  if (grupo === "cerca") {
+    const proximo = proximoPremio(c.puntos, premios);
+    return proximo !== null && proximo.puntos - c.puntos <= PRECIO_PACK;
+  }
+  if (grupo === "canjeable") return premiosDisponibles(c.puntos, premios).length > 0;
   return true;
 }
 
-export function EnviarAviso({ clientes }: { clientes: ClienteAviso[] }) {
+export function EnviarAviso({
+  clientes,
+  premios,
+}: {
+  clientes: ClienteAviso[];
+  premios: Premio[];
+}) {
   const [canal, setCanal] = useState<Canal>("app");
   const [titulo, setTitulo] = useState("");
   const [texto, setTexto] = useState("");
@@ -75,7 +90,7 @@ export function EnviarAviso({ clientes }: { clientes: ClienteAviso[] }) {
   const destinatarios =
     grupo === "elegir"
       ? universo.filter((c) => elegidos.has(c.id))
-      : universo.filter((c) => enGrupo(grupo, c));
+      : universo.filter((c) => enGrupo(grupo, c, premios));
 
   const visiblesParaElegir = useMemo(() => {
     const q = busqueda.trim().toLowerCase().replace(/^@/, "");
@@ -204,7 +219,9 @@ export function EnviarAviso({ clientes }: { clientes: ClienteAviso[] }) {
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {(Object.keys(GRUPOS) as Grupo[]).map((g) => {
               const cuantos =
-                g === "elegir" ? elegidos.size : universo.filter((c) => enGrupo(g, c)).length;
+                g === "elegir"
+                  ? elegidos.size
+                  : universo.filter((c) => enGrupo(g, c, premios)).length;
               return (
                 <button
                   key={g}
