@@ -7,7 +7,7 @@ export const Route = createFileRoute("/privacidad")({
       {
         name: "description",
         content:
-          "Cómo cuidamos tus datos personales en la tarjeta de fidelidad de Dulces del Rey Pirata.",
+          "Cómo cuidamos tus datos personales en Tokens del Pirata, la tarjeta de puntos de Dulces del Rey Pirata.",
       },
     ],
   }),
@@ -68,7 +68,7 @@ function Privacidad() {
             <li>Tu correo electrónico (tarjetas creadas desde noviembre de 2026).</li>
             <li>Tu usuario de Instagram (solo tarjetas del programa universitario).</li>
             <li>Tu fecha de cumpleaños, solo si decides darla.</li>
-            <li>Tus sellos y premios, y un enlace único de tu tarjeta.</li>
+            <li>Tus puntos, compras registradas y premios, y un enlace único de tu tarjeta.</li>
             <li>
               La fecha en que aceptaste estos términos y si aceptaste recibir notificaciones y
               promociones, como respaldo de tu consentimiento.
@@ -87,10 +87,10 @@ function Privacidad() {
 
         <Seccion titulo="3. Para qué los usamos">
           <ul className="list-disc space-y-1 pl-5">
-            <li>Crear tu tarjeta, sumar tus sellos y entregarte tus premios.</li>
+            <li>Crear tu tarjeta, sumar tus puntos y entregarte tus premios.</li>
             <li>Identificar tu tarjeta con tu correo y ayudarte a recuperarla si la pierdes.</li>
             <li>
-              Verificar tu cuenta de Instagram para validar los sellos (programa universitario).
+              Verificar tu cuenta de Instagram para validar los puntos (programa universitario).
             </li>
             <li>Saludarte en tu cumpleaños, si nos diste la fecha.</li>
             <li>
@@ -126,7 +126,7 @@ function Privacidad() {
             <li>Supabase, donde se almacena la base de datos.</li>
             <li>Vercel, donde se aloja el sitio.</li>
             <li>
-              Google Wallet, solo si decides guardar tu tarjeta ahí: recibe tu nombre, tus sellos y
+              Google Wallet, solo si decides guardar tu tarjeta ahí: recibe tu nombre, tus puntos y
               el código de tu tarjeta.
             </li>
             <li>

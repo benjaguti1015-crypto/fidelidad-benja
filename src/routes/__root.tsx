@@ -77,16 +77,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Dulces del Rey Pirata | Tarjeta de Fidelidad" },
+      { title: "Dulces del Rey Pirata | Tokens del Pirata" },
       {
         name: "description",
         content:
-          "Tarjeta de fidelidad digital de Dulces del Rey Pirata, galletas en Concepción: junta sellos y reclama tu tesoro dulce.",
+          "Tokens del Pirata: la tarjeta de puntos de Dulces del Rey Pirata, galletas en Concepción. Junta puntos y reclama tu tesoro dulce.",
       },
-      { property: "og:title", content: "Dulces del Rey Pirata | Tarjeta de Fidelidad" },
+      { property: "og:title", content: "Dulces del Rey Pirata | Tokens del Pirata" },
       {
         property: "og:description",
-        content: "Junta sellos y reclama tu tesoro dulce.",
+        content: "Junta puntos y reclama tu tesoro dulce.",
       },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "es_CL" },

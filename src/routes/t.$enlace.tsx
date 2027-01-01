@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { TarjetaFidelidad } from "@/components/TarjetaFidelidad";
-import { TarjetaWallet } from "@/components/TarjetaWallet";
+import { TarjetaPuntos } from "@/components/TarjetaPuntos";
 import { Terminos } from "@/components/Terminos";
 import { ActivarAvisos } from "@/components/ActivarAvisos";
 import { BotonWallet } from "@/components/BotonWallet";
 import { CampoCumpleanos } from "@/components/CampoCumpleanos";
 import { esHoyCumpleanos } from "@/lib/fecha";
 import { MARCA, programaDe } from "@/lib/marca";
+import { usePremios } from "@/lib/premios";
 
 export const Route = createFileRoute("/t/$enlace")({
   head: ({ params }) => ({
@@ -34,13 +34,11 @@ type PromptInstalar = Event & {
 };
 
 type Tarjeta = {
-  programa?: string;
-  premio_10_canjeado?: boolean;
+  programa: string;
   nombre_completo: string;
-  sellos_actuales: number;
+  puntos: number;
   instagram: string | null;
-  cumpleanos?: string | null;
-  enlace_unico?: string;
+  cumpleanos: string | null;
 };
 
 function VistaCliente() {
@@ -86,17 +84,16 @@ function VistaCliente() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["tarjeta", enlace],
     queryFn: async (): Promise<Tarjeta | null> => {
-      const detalle = await supabase.rpc("tarjeta_detalle", { p_enlace: enlace });
-      if (!detalle.error) return (detalle.data as Tarjeta[])?.[0] ?? null;
-      // Respaldo mientras la base no tenga tarjeta_detalle: la tarjeta antigua sigue funcionando.
-      const { data, error } = await supabase.rpc("tarjeta_publica", { p_enlace: enlace });
+      const { data, error } = await supabase.rpc("tarjeta_puntos", { p_enlace: enlace });
       if (error) throw error;
-      return (data as Tarjeta[])?.[0] ?? null;
+      return data[0] ?? null;
     },
     staleTime: 0,
     refetchInterval: 5000,
     refetchOnWindowFocus: true,
   });
+
+  const { data: premios = [] } = usePremios();
 
   const programa = programaDe(data?.programa);
 
@@ -218,19 +215,12 @@ function VistaCliente() {
             </p>
           )}
 
-          {programa === "concepcion" ? (
-            <TarjetaWallet
-              nombre={data.nombre_completo}
-              sellos={data.sellos_actuales}
-              premio10Canjeado={data.premio_10_canjeado ?? false}
-            />
-          ) : (
-            <TarjetaFidelidad
-              nombre={data.nombre_completo}
-              sellos={data.sellos_actuales}
-              instagram={data.instagram}
-            />
-          )}
+          <TarjetaPuntos
+            nombre={data.nombre_completo}
+            puntos={data.puntos}
+            premios={premios}
+            instagram={data.instagram}
+          />
 
           {!recien && <BotonWhatsApp onClick={enviarWhatsApp} />}
 
@@ -244,20 +234,13 @@ function VistaCliente() {
             </button>
           )}
 
-          {/* Concepción: tarjeta limpia (términos y avisos ya se aceptaron al registrarse). */}
+          {/* Concepción: los avisos ya se aceptaron al registrarse. */}
           {programa === "universidad" && (
             <ActivarAvisos enlace={enlace} ios={entorno.ios} instalada={instalada} />
           )}
           <BotonWallet enlace={enlace} />
 
-          {programa === "universidad" && (
-            <>
-              <Terminos className="w-full max-w-sm" />
-              <a href="/privacidad" className="text-xs text-muted-foreground underline">
-                Política de privacidad
-              </a>
-            </>
-          )}
+          <Terminos className="w-full max-w-sm" programa={programa} />
         </div>
       )}
 

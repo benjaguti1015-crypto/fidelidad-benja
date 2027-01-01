@@ -85,6 +85,7 @@ export type Database = {
           cliente_id: string;
           id: string;
           premio_10_canjeado_en: string | null;
+          puntos: number;
           sellos_actuales: number;
           ultimo_sello_en: string | null;
           updated_at: string;
@@ -93,6 +94,7 @@ export type Database = {
           cliente_id: string;
           id?: string;
           premio_10_canjeado_en?: string | null;
+          puntos?: number;
           sellos_actuales?: number;
           ultimo_sello_en?: string | null;
           updated_at?: string;
@@ -101,6 +103,7 @@ export type Database = {
           cliente_id?: string;
           id?: string;
           premio_10_canjeado_en?: string | null;
+          puntos?: number;
           sellos_actuales?: number;
           ultimo_sello_en?: string | null;
           updated_at?: string;
@@ -114,6 +117,43 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      movimientos: {
+        Row: {
+          anulado_en: string | null;
+          cliente_id: string;
+          created_at: string;
+          detalle: string | null;
+          id: number;
+          monto: number | null;
+          puntos: number;
+          tipo: string;
+        };
+        Insert: {
+          anulado_en?: string | null;
+          cliente_id: string;
+          created_at?: string;
+          detalle?: string | null;
+          monto?: number | null;
+          puntos: number;
+          tipo: string;
+        };
+        Update: {
+          anulado_en?: string | null;
+          cliente_id?: string;
+          created_at?: string;
+          detalle?: string | null;
+          monto?: number | null;
+          puntos?: number;
+          tipo?: string;
+        };
+        Relationships: [];
+      };
+      premios: {
+        Row: { created_at: string; id: string; nombre: string; puntos: number };
+        Insert: { created_at?: string; id?: string; nombre: string; puntos: number };
+        Update: { created_at?: string; id?: string; nombre?: string; puntos?: number };
+        Relationships: [];
       };
       suscripciones_push: {
         Row: {
@@ -163,9 +203,27 @@ export type Database = {
         Args: { p_email: string };
         Returns: { enlace_unico: string; nombre_completo: string }[];
       };
-      canjear_premio: {
-        Args: { p_cliente_id: string; p_sello: number };
+      anular_movimiento: {
+        Args: { p_movimiento_id: number };
         Returns: number;
+      };
+      canjear_puntos: {
+        Args: { p_cliente_id: string; p_premio_id: string };
+        Returns: number;
+      };
+      registrar_compra: {
+        Args: { p_cliente_id: string; p_monto: number };
+        Returns: number;
+      };
+      tarjeta_puntos: {
+        Args: { p_enlace: string };
+        Returns: {
+          cumpleanos: string | null;
+          instagram: string | null;
+          nombre_completo: string;
+          programa: string;
+          puntos: number;
+        }[];
       };
       registro_concepcion: {
         Args: {
@@ -191,10 +249,6 @@ export type Database = {
       actualizar_cumpleanos_publico: {
         Args: { p_cumpleanos: string; p_enlace: string };
         Returns: boolean;
-      };
-      ajustar_sellos: {
-        Args: { p_cliente_id: string; p_delta: number };
-        Returns: number;
       };
       buscar_tarjeta: {
         Args: { p_valor: string };
