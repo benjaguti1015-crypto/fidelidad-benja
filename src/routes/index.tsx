@@ -292,15 +292,33 @@ function Panel() {
   // Compra, canje o anulación: las tres devuelven los puntos que le quedan al cliente.
   const mover = useMutation({
     mutationFn: async (
-      m: { cliente: Cliente } & ({ monto: number } | { premioId: string } | { anularId: number }),
+      m: { cliente: Cliente } & (
+        { monto: number } | { premioId: string; montoCompra: number } | { anularId: number }
+      ),
     ) => {
-      const { data, error } = await ("monto" in m
-        ? supabase.rpc("registrar_compra", { p_cliente_id: m.cliente.id, p_monto: m.monto })
-        : "premioId" in m
-          ? supabase.rpc("canjear_puntos", { p_cliente_id: m.cliente.id, p_premio_id: m.premioId })
-          : supabase.rpc("anular_movimiento", { p_movimiento_id: m.anularId }));
+      const llamada =
+        "monto" in m
+          ? supabase.rpc("registrar_compra", { p_cliente_id: m.cliente.id, p_monto: m.monto })
+          : "premioId" in m
+            ? supabase.rpc("canjear_puntos", {
+                p_cliente_id: m.cliente.id,
+                p_premio_id: m.premioId,
+              })
+            : supabase.rpc("anular_movimiento", { p_movimiento_id: m.anularId });
+      const { data, error } = await llamada;
       if (error) throw error;
-      return data;
+      if (!("premioId" in m)) return data;
+      // Todo canje va con una compra. Se suma después: sus puntos no sirven para este mismo premio.
+      const compraHoy = await supabase.rpc("registrar_compra", {
+        p_cliente_id: m.cliente.id,
+        p_monto: m.montoCompra,
+      });
+      if (compraHoy.error) {
+        throw new Error(
+          `El premio quedó canjeado, pero la compra de ${pesos(m.montoCompra)} no se sumó. Agrégala con «Sumar compra».`,
+        );
+      }
+      return compraHoy.data;
     },
     onMutate: () => setError(null),
     onSuccess: (puntos, m) => {
@@ -657,7 +675,8 @@ function Panel() {
                   {disponibles.length > 0 && (
                     <button
                       onClick={() => setCanje(c)}
-                      className="h-11 flex-1 rounded-full border border-gold bg-gold/20 text-sm font-semibold text-primary transition-transform active:scale-[0.98]"
+                      disabled={!acumulacionActiva}
+                      className="h-11 flex-1 rounded-full border border-gold bg-gold/20 text-sm font-semibold text-primary transition-transform active:scale-[0.98] disabled:opacity-40"
                     >
                       🎁 Canjear
                     </button>
@@ -690,7 +709,6 @@ function Panel() {
               return;
             }
             if (acumulacionActiva) setCompra(cliente);
-            else if (premiosDisponibles(cliente.puntos, premios).length) setCanje(cliente);
             else setError("Acumulación pausada por falta de stock temporal.");
           }}
         />
@@ -743,7 +761,9 @@ function Panel() {
           premios={premios}
           guardando={mover.isPending}
           onCerrar={() => setCanje(null)}
-          onCanjear={(premioId) => mover.mutate({ cliente: canje, premioId })}
+          onCanjear={(premioId, montoCompra) =>
+            mover.mutate({ cliente: canje, premioId, montoCompra })
+          }
         />
       )}
 
@@ -874,6 +894,42 @@ function BotonesModal({
   );
 }
 
+function CampoMonto({
+  monto,
+  onMonto,
+  autoFocus = false,
+}: {
+  monto: number;
+  onMonto: (monto: number) => void;
+  autoFocus?: boolean;
+}) {
+  return (
+    <>
+      <input
+        autoFocus={autoFocus}
+        aria-label="Monto de la compra en pesos"
+        inputMode="numeric"
+        placeholder="$0"
+        value={monto ? pesos(monto) : ""}
+        onChange={(e) => onMonto(Number(e.target.value.replace(/\D/g, "").slice(0, 6)))}
+        className="mt-4 w-full rounded-xl border border-primary/30 bg-cream px-3 py-3 text-center text-2xl font-bold text-primary outline-none focus:border-primary"
+      />
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {[1, 2, 3].map((n) => (
+          <button
+            key={n}
+            type="button"
+            onClick={() => onMonto(n * PRECIO_PACK)}
+            className="h-11 rounded-xl border border-primary/30 bg-cream text-sm font-semibold text-primary transition-transform active:scale-[0.97]"
+          >
+            {n} {n === 1 ? "pack" : "packs"}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function ModalCompra({
   cliente,
   premios,
@@ -889,8 +945,7 @@ function ModalCompra({
   onGuardar: (monto: number) => void;
   onCanjear: () => void;
 }) {
-  const [texto, setTexto] = useState("");
-  const monto = Number(texto);
+  const [monto, setMonto] = useState(0);
 
   return (
     <Modal titulo="¿Cuánto compró?" onCerrar={onCerrar}>
@@ -904,27 +959,7 @@ function ModalCompra({
           if (monto >= 100 && !guardando) onGuardar(monto);
         }}
       >
-        <input
-          autoFocus
-          aria-label="Monto de la compra en pesos"
-          inputMode="numeric"
-          placeholder="$0"
-          value={monto ? pesos(monto) : ""}
-          onChange={(e) => setTexto(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          className="mt-4 w-full rounded-xl border border-primary/30 bg-cream px-3 py-3 text-center text-2xl font-bold text-primary outline-none focus:border-primary"
-        />
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {[1, 2, 3].map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setTexto(String(n * PRECIO_PACK))}
-              className="h-11 rounded-xl border border-primary/30 bg-cream text-sm font-semibold text-primary transition-transform active:scale-[0.97]"
-            >
-              {n} {n === 1 ? "pack" : "packs"}
-            </button>
-          ))}
-        </div>
+        <CampoMonto monto={monto} onMonto={setMonto} autoFocus />
         {monto >= 100 && (
           <p className="mt-3 text-center text-sm text-muted-foreground">
             Queda con <b className="text-primary">{conMiles(cliente.puntos + monto)} puntos</b>
@@ -961,9 +996,10 @@ function ModalCanje({
   premios: Premio[];
   guardando: boolean;
   onCerrar: () => void;
-  onCanjear: (premioId: string) => void;
+  onCanjear: (premioId: string, montoCompra: number) => void;
 }) {
   const [elegido, setElegido] = useState<Premio | null>(null);
+  const [monto, setMonto] = useState(0);
 
   return (
     <Modal titulo="¿Qué premio canjea?" onCerrar={onCerrar}>
@@ -987,18 +1023,23 @@ function ModalCanje({
           </button>
         ))}
       </div>
-      {elegido && (
+      <p className="mt-5 text-center text-sm font-semibold text-primary">¿Cuánto compra hoy?</p>
+      <p className="text-center text-xs text-muted-foreground">
+        Sin una compra nueva no se entrega el premio.
+      </p>
+      <CampoMonto monto={monto} onMonto={setMonto} />
+      {elegido && monto >= 100 && (
         <p className="mt-3 text-center text-sm text-muted-foreground">
           Queda con{" "}
-          <b className="text-primary">{conMiles(cliente.puntos - elegido.puntos)} puntos</b>
+          <b className="text-primary">{conMiles(cliente.puntos - elegido.puntos + monto)} puntos</b>
         </p>
       )}
       <BotonesModal
         texto="Canjear"
         guardando={guardando}
-        deshabilitado={!elegido}
+        deshabilitado={!elegido || monto < 100}
         onCancelar={onCerrar}
-        onAceptar={() => elegido && onCanjear(elegido.id)}
+        onAceptar={() => elegido && onCanjear(elegido.id, monto)}
       />
     </Modal>
   );

@@ -28,8 +28,9 @@ function Lista({ programa }: { programa: Programa }) {
       </li>
       <li>Los premios y los puntos que cuesta cada uno son los que aparecen en tu tarjeta.</li>
       <li>
-        Cuando te alcancen los puntos, pide tu premio en tu siguiente compra. Al canjearlo se
-        descuentan sus puntos y conservas los que sobren.
+        Los premios se canjean solo junto con una nueva compra: no se entregan sin comprar algo ese
+        día. Los puntos de esa compra se suman para tu próximo premio. Al canjear se descuentan los
+        puntos del premio y conservas los que sobren.
       </li>
       <li>Los premios están sujetos al stock del día y no se cambian por dinero.</li>
       {programa === "universidad" ? (

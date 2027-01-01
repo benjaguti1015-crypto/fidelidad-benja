@@ -64,7 +64,9 @@ const datosPase = (t: TarjetaWallet) => ({
     {
       id: "premios",
       header: "Premios",
-      body: t.premios.map((p) => `${conMiles(p.puntos)} puntos: ${p.nombre}.`).join(" "),
+      body:
+        t.premios.map((p) => `${conMiles(p.puntos)} puntos: ${p.nombre}.`).join(" ") +
+        " Se canjean junto con una nueva compra.",
     },
   ],
 });
