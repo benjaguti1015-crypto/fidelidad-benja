@@ -108,7 +108,7 @@ export function TarjetaPuntos({
 
           {mejor && (
             <p className="mt-4 rounded-2xl border border-gold bg-gold/20 px-4 py-3 text-center text-sm font-semibold text-primary">
-              🎁 Ya puedes canjear: {mejor.nombre}
+              🎁 Canjéalo en tu próxima compra: {mejor.nombre}
             </p>
           )}
 
@@ -142,8 +142,8 @@ export function TarjetaPuntos({
         <Cara visible={!alFrente} reverso>
           <h2 className="text-lg font-bold text-primary">Tu botín</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tienes <b className="text-primary">{conMiles(puntos)} puntos</b>. Canjea ahora o junta
-            para uno mejor.
+            Tienes <b className="text-primary">{conMiles(puntos)} puntos</b>. Canjea en tu próxima
+            compra o junta para uno mejor.
           </p>
 
           <ul className="my-4 space-y-2">
@@ -173,7 +173,8 @@ export function TarjetaPuntos({
           </ul>
 
           <p className="mb-4 text-center text-xs text-muted-foreground">
-            $1 de compra = 1 punto. Al canjear se descuentan los puntos del premio.
+            <b className="text-primary">Los premios se entregan junto con una nueva compra.</b> $1
+            de compra = 1 punto; al canjear se descuentan los puntos del premio.
           </p>
 
           <button

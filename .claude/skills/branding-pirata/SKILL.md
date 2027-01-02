@@ -5,7 +5,7 @@ description: Branding de Tokens del Pirata, la tarjeta de puntos digital de Dulc
 
 # Branding Pirata — Tokens del Pirata
 
-Marca: **Dulces del Rey Pirata** (@dulces.delreypirata). El programa se llama **Tokens del Pirata** (no "tarjeta de fidelidad"): tarjeta de puntos ($1 de compra = 1 punto); los premios viven en la tabla `premios` y se editan desde el panel. Idioma: español.
+Marca: **Dulces del Rey Pirata** (@dulces.delreypirata). El programa se llama **Tokens del Pirata** (no "tarjeta de fidelidad"): tarjeta de puntos ($1 de compra = 1 punto); los premios viven en la tabla `premios` y se editan desde el panel y se canjean solo junto con una nueva compra. Idioma: español.
 
 ## Principio
 Una pantalla = una cosa importante. En la tarjeta del cliente solo mandan: **puntos, premio, QR y nombre del negocio**. Todo lo demás va como enlace de texto pequeño o plegado.
