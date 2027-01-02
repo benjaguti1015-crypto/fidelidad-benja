@@ -15,6 +15,15 @@ export const pesos = (monto: number) => `$${conMiles(monto)}`;
 // Los premios viven en la tabla "premios" y se editan desde el panel.
 export type Premio = { id: string; nombre: string; puntos: number };
 
+// Temporal: el premio de 100.000 cambió, pero la base aún tiene el nombre antiguo.
+// Solo reemplaza ese nombre exacto; se puede borrar cuando se actualice la tabla "premios".
+export const conNombreActual = (premios: Premio[]): Premio[] =>
+  premios.map((p) =>
+    p.nombre === "6 galletas + 6 cookie tarts"
+      ? { ...p, nombre: "20 a elección: galletas o cookie tarts" }
+      : p,
+  );
+
 export const proximoPremio = (puntos: number, premios: Premio[]) =>
   premios.find((p) => p.puntos > puntos) ?? null;
 export const premiosDisponibles = (puntos: number, premios: Premio[]) =>

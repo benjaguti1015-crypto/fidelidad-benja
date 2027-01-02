@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Premio } from "@/lib/marca";
+import { conNombreActual, type Premio } from "@/lib/marca";
 
 // Premios ordenados del más barato al más caro (las funciones de marca.ts cuentan con ese orden).
 export function usePremios() {
@@ -12,7 +12,7 @@ export function usePremios() {
         .select("id, nombre, puntos")
         .order("puntos");
       if (error) throw error;
-      return data;
+      return conNombreActual(data);
     },
     refetchInterval: 60000,
   });

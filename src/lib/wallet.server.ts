@@ -1,6 +1,14 @@
 import { createSign } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { MARCA, PREFIJO_QR, PROGRAMA_PUNTOS, conMiles, programaDe, type Premio } from "./marca";
+import {
+  MARCA,
+  PREFIJO_QR,
+  PROGRAMA_PUNTOS,
+  conMiles,
+  conNombreActual,
+  programaDe,
+  type Premio,
+} from "./marca";
 
 const API = "https://walletobjects.googleapis.com/walletobjects/v1";
 const CLASE = "pirata_fidelidad";
@@ -175,7 +183,7 @@ export async function leerTarjeta(enlace: string): Promise<TarjetaWallet | null>
   if (tarjeta.error) throw tarjeta.error;
   if (premios.error) throw premios.error;
   const fila = (tarjeta.data as Omit<TarjetaWallet, "premios">[])[0];
-  return fila ? { ...fila, premios: premios.data as Premio[] } : null;
+  return fila ? { ...fila, premios: conNombreActual(premios.data as Premio[]) } : null;
 }
 
 // Mensaje dentro del pase (Google puede mostrarlo como notificación). 404 = nunca guardó el pase.
