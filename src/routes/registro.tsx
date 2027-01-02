@@ -13,12 +13,12 @@ export const Route = createFileRoute("/registro")({
       {
         name: "description",
         content:
-          "Regístrate con tu nombre y tu correo y recibe tu tarjeta Tokens del Pirata: cada compra suma para canjear galletas y cookie tarts.",
+          "Regístrate con tu nombre y tu correo y recibe tu tarjeta Pirata Points: cada compra suma para canjear galletas y cookie tarts.",
       },
       { property: "og:title", content: "Únete a la tripulación | Dulces del Rey Pirata" },
       {
         property: "og:description",
-        content: "Crea tu tarjeta Tokens del Pirata en segundos y canjea galletas y cookie tarts.",
+        content: "Crea tu tarjeta Pirata Points en segundos y canjea galletas y cookie tarts.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

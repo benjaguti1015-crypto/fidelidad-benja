@@ -1,11 +1,11 @@
 ---
 name: branding-pirata
-description: Branding de Tokens del Pirata, la tarjeta de puntos digital de Dulces del Rey Pirata (tarjeta del cliente, registro, panel admin). Úsala al crear o cambiar cualquier pantalla, componente, color, texto o animación de esta app, para mantener la identidad oscura con dorado y el tono cercano. No aplica a publicaciones de Instagram (para eso está diseno-del-pirata).
+description: Branding de Pirata Points, la tarjeta de puntos digital de Dulces del Rey Pirata (tarjeta del cliente, registro, panel admin). Úsala al crear o cambiar cualquier pantalla, componente, color, texto o animación de esta app, para mantener la identidad oscura con dorado y el tono cercano. No aplica a publicaciones de Instagram (para eso está diseno-del-pirata).
 ---
 
-# Branding Pirata — Tokens del Pirata
+# Branding Pirata — Pirata Points
 
-Marca: **Dulces del Rey Pirata** (@dulces.delreypirata). El programa se llama **Tokens del Pirata** (no "tarjeta de fidelidad"): tarjeta de puntos ($1 de compra = 1 punto); los premios viven en la tabla `premios` y se editan desde el panel y se canjean solo junto con una nueva compra. Idioma: español.
+Marca: **Dulces del Rey Pirata** (@dulces.delreypirata). El programa se llama **Pirata Points** (no "tarjeta de fidelidad"): tarjeta de puntos ($1 de compra = 1 punto); los premios viven en la tabla `premios` y se editan desde el panel y se canjean solo junto con una nueva compra. Idioma: español.
 
 ## Principio
 Una pantalla = una cosa importante. En la tarjeta del cliente solo mandan: **puntos, premio, QR y nombre del negocio**. Todo lo demás va como enlace de texto pequeño o plegado.
